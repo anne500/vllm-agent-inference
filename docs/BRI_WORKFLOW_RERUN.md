@@ -1,6 +1,17 @@
 # 🟪 Extension 5 · Validated workflow rerun
 
-**Status:** Fixes verified in software tests, including replay of all 32 archived extractions. A fresh Tesla T4 run of the corrected workflow is pending.
+**Status:** The corrected Tesla T4 rerun completed on December 1, 2026 Pacific time. The Colab console summary is recorded below. Verification against the saved per-workflow JSON is pending.
+
+## 📊 Corrected rerun · Colab console summary
+
+Runner revision `133b01372a2f554386f68ee4b5614da17d2a35ec`.
+
+| Concurrency | No request error | Exact extractions | Drafts attempted | Drafts matching fields | Accepted | Workflows/sec | p95 total latency |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 16/16 | 12/16 | 12 | 0/12 | 0/16 | 0.71 | 2.40 s |
+| 4 | 16/16 | 12/16 | 12 | 0/12 | 0/16 | 2.03 | 3.36 s |
+
+Across both settings, eight extractions were blocked before drafting and all 24 attempted drafts were rejected. Exact extraction rose from 0/32 in the original run to 24/32 in the corrected rerun. Accepted workflow throughput remained zero. The console totals identify the failed stages. Diagnosing individual mismatches requires the saved JSON.
 
 ## 🔎 Diagnosis
 
