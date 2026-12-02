@@ -45,3 +45,7 @@ Recomputed latency percentiles and throughput from all 192 requests, verified th
 ## 🟪 Extension 5 · BRI workflow benchmark
 
 Recomputed timing and evidence scores for all 32 workflows. All workflows returned responses, while all extractions and drafts failed their deterministic content checks. [Verified workflow results and failure analysis](BRI_WORKFLOW_RESULTS.md)
+
+## ✅ Extension 5 · Source-backed template verification
+
+Recomputed the live T4 summaries at concurrency 1 and 4 from all 32 records and matched the evidence to the runner hash. All 32 rendered drafts matched the fixtures. Model extraction matched 24 records and the authoritative CI record supplied the eight CEDAR-112 fallbacks. [All three run results](BRI_WORKFLOW_RERUN.md)

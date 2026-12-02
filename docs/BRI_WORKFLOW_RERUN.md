@@ -1,6 +1,29 @@
 # 🟪 Extension 5 · BRI workflow reruns
 
-**Status:** The original and validated runs have verified Tesla T4 evidence. The source-backed template passed offline replay. Its live GPU run is pending.
+**Status:** All three benchmark runs have verified Tesla T4 evidence. The source-backed template accepted 32/32 drafts, with eight source-record fallbacks.
+
+## ✅ Verified third run · Source-backed template
+
+Protocol `bri-source-template-v3`, runner revision `ece71696d4d5bb23efb3d7308337b3b1569aced3`. The December 1, 2026 Pacific time run (December 2 UTC) used the same four synthetic fixtures, Tesla T4 GPU type, vLLM version, and model. The archived runner hash, all 32 response records, every rendered sentence, and the latency and throughput totals were checked.
+
+![Exact model extractions and accepted drafts across the three BRI runs](../assets/bri-rerun-comparison.svg)
+
+| Concurrent workflows | Exact model extractions | Source fallbacks | Accepted drafts | Accepted workflows/sec | p95 total latency |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 12/16 | 4/16 | 16/16 | 1.05 | 1.55 s |
+| 4 | 12/16 | 4/16 | 16/16 | 3.63 | 1.30 s |
+
+All 32 final drafts matched the source fields and the fixed template. The same eight CEDAR-112 model responses still returned empty evidence, and all eight were recovered using the authoritative CI record. Correct model extraction remained **24/32**. Accepted throughput was **3.46×** higher at four concurrent workflows than at one in this run. Each setting was measured once on four repeated synthetic fixtures. With 16 workflows per setting, nearest-rank p95 is the maximum observation.
+
+| Workflow | Exact model extractions | Accepted drafts | Treatment of invalid evidence |
+|---|---:|---:|---|
+| Original two-call baseline | 0/32 | 0/32 | Drafted from an empty record |
+| Validated two-call rerun | 24/32 | 0/32 | Blocked eight records. All 24 generated drafts failed validation |
+| Source-backed template | 24/32 | 32/32 | Recovered eight records using the validated source |
+
+The template run uses one model call per workflow. Cross-protocol latency differences reflect a change in the number of model calls, along with any other run-to-run variation. The 32/32 acceptance result applies to synthetic fixtures with authoritative structured records.
+
+[Third-run evidence, including raw failures and fallback provenance](bri-workflow-rerun-v3.json)
 
 ## 📊 Verified second run
 
@@ -21,7 +44,7 @@ Protocol `bri-source-template-v3` keeps the same model extraction request and st
 
 The renderer fills a fixed sentence with verified build, check, status, and evidence fields. It generates no extra claims. Offline replay of the 32 second-run model extractions produced 32 exact drafts, with 24 verified model records and eight source fallbacks. It also replayed all 32 original failures. This approach relies on the authoritative structured CI record supplied by the benchmark. The model's extraction accuracy remains a separate measure.
 
-The live rerun repeats four fixtures four times at concurrency 1 and 4. Version 3 uses one measured model call per workflow. Earlier versions attempted a second model call when drafting. Compare timings within each protocol and report the difference in work performed across versions.
+The live rerun repeated four fixtures four times at concurrency 1 and 4. Version 3 uses one measured model call per workflow. Earlier versions attempted a second model call when drafting. Compare timings within each protocol and report the difference in work performed across versions.
 
 ## 🚀 Rerun on Colab
 

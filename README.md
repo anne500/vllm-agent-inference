@@ -30,7 +30,7 @@ Darsh Shah’s [How to Scale LLM Inference for AI Agents Using vLLM](https://www
 | 🟩 Implemented extension | Repeatable streaming benchmark | Measure throughput, time to first text, and total latency across three trials per setting. | ✅ 288/288 requests succeeded. [Recorded results](docs/STREAMING_RESULTS.md) |
 | 🟩 Implemented extension | Prefix caching on vs. off | Replay long shared prompts with both cache settings and collect prefix cache counters. | ✅ 48/48 requests succeeded. [Recorded results](docs/PREFIX_CACHE_RESULTS.md) |
 | 🟩 Implemented extension | Capacity and queue monitoring | Send controlled request arrivals and sample running and waiting requests. | ✅ 192/192 requests succeeded. [Recorded results](docs/CAPACITY_RESULTS.md) |
-| 🟩 Implemented extension | BRI workflow benchmark | Extract CI evidence, draft summaries, and check the outputs against synthetic fixtures. | ✅ Benchmark verified. ❌ 0/32 on each content check. [Recorded results](docs/BRI_WORKFLOW_RESULTS.md) · [Validated rerun](docs/BRI_WORKFLOW_RERUN.md) |
+| 🟩 Implemented extension | BRI workflow benchmark | Extract CI evidence, draft summaries, and check the outputs against synthetic fixtures. | ✅ Final rerun accepted 32/32 drafts, with eight source fallbacks. [Run comparison](docs/BRI_WORKFLOW_RERUN.md) |
 
 <a id="roadmap"></a>
 
@@ -40,7 +40,7 @@ Darsh Shah’s [How to Scale LLM Inference for AI Agents Using vLLM](https://www
 |---|---|---|---|
 | ✅ CUDA calculation | ✅ Server responded | ✅ CI smoke-test prompt | ✅ 1, 4, and 8 clients |
 
-**✅ Extension 2 verified on T4.** [Streaming results](docs/STREAMING_RESULTS.md). **✅ Extension 3 verified on T4.** [Prefix caching results](docs/PREFIX_CACHE_RESULTS.md). **✅ Extension 4 verified on T4.** [Capacity results](docs/CAPACITY_RESULTS.md). **✅ Extension 5 benchmark verified on T4.** [BRI workflow results](docs/BRI_WORKFLOW_RESULTS.md). [Reproduce the four experiments](docs/EXTENSIONS.md).
+**✅ Extension 2 verified on T4.** [Streaming results](docs/STREAMING_RESULTS.md). **✅ Extension 3 verified on T4.** [Prefix caching results](docs/PREFIX_CACHE_RESULTS.md). **✅ Extension 4 verified on T4.** [Capacity results](docs/CAPACITY_RESULTS.md). **✅ Extension 5 verified on T4.** [BRI workflow comparison](docs/BRI_WORKFLOW_RERUN.md). [Reproduce the four experiments](docs/EXTENSIONS.md).
 
 <a id="architecture"></a>
 
@@ -106,9 +106,9 @@ All **192 requests** succeeded. The 1,500 ms p95 target was met at **2 arrivals/
 
 ### 🟪 BRI workflow benchmark
 
-![BRI workflow throughput and content checks](assets/bri-workflow-results.svg)
+![Exact model extractions and accepted drafts across the three BRI runs](assets/bri-rerun-comparison.svg)
 
-Four concurrent workflows delivered **3.70×** the single-workflow throughput. All **32 workflows returned responses**, and **0/32** passed each content check. The extraction parser rejected fenced JSON, and drafting proceeded with an empty record. [See the failure analysis and workflow evidence](docs/BRI_WORKFLOW_RESULTS.md). The verified second run reached 24/32 exact extractions and 0/32 accepted drafts. The source-backed template passes offline replay and awaits a live GPU measurement. [Rerun protocol](docs/BRI_WORKFLOW_RERUN.md).
+The final T4 run accepted **32/32 drafts** using a fixed template. Model extraction matched **24/32** source records, and the validated CI record supplied the eight fallbacks. Accepted throughput was **1.05 workflows/sec** at concurrency 1 and **3.63 workflows/sec** at concurrency 4. [Verified comparison and raw results](docs/BRI_WORKFLOW_RERUN.md) · [Original failure analysis](docs/BRI_WORKFLOW_RESULTS.md)
 
 <a id="evidence"></a>
 
