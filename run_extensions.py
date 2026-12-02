@@ -1,9 +1,11 @@
 """Run Project 12's serving experiments in an isolated vLLM environment."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from math import ceil
 import os
@@ -12,6 +14,7 @@ import re
 from statistics import median
 import subprocess
 import sys
+from tempfile import mkdtemp
 from threading import Event, Thread
 import time
 
@@ -29,16 +32,19 @@ PROMPTS = [
 CONCURRENCY = (1, 4, 8)
 
 
-def chat(messages, *, stream, max_tokens):
+def chat(messages, *, stream, max_tokens, response_schema=None):
     started = time.perf_counter()
     first = None
+    payload = {
+        "model": MODEL, "messages": messages, "temperature": 0,
+        "max_tokens": max_tokens, "stream": stream,
+    }
+    if response_schema is not None:
+        payload["structured_outputs"] = {"json": response_schema}
     try:
         with requests.post(
             f"{BASE_URL}/v1/chat/completions",
-            json={
-                "model": MODEL, "messages": messages, "temperature": 0,
-                "max_tokens": max_tokens, "stream": stream,
-            },
+            json=payload,
             stream=stream, timeout=(5, 60),
         ) as response:
             response.raise_for_status()
@@ -245,14 +251,53 @@ def contains_fields(answer, expected):
                for value in expected.values())
 
 
+BRI_EXTRACTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "build": {"type": "string"},
+        "check": {"type": "string"},
+        "status": {"type": "string", "enum": ["PASS", "FAIL"]},
+        "evidence": {"type": "string"},
+    },
+    "required": ["build", "check", "status", "evidence"],
+    "additionalProperties": False,
+}
+
+
+def unique_json_fields(pairs):
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError(f"Duplicate JSON field: {key}")
+        record[key] = value
+    return record
+
+
 def parse_extraction(answer):
-    try:
-        extracted = json.loads(answer)
-        if isinstance(extracted, dict):
-            return {key: str(value).strip() for key, value in extracted.items()}
-    except (TypeError, ValueError):
-        pass
-    return {}
+    if not isinstance(answer, str):
+        raise ValueError("Extraction must return text")
+    text = answer.strip()
+    # Accept one complete JSON fence. Reject surrounding prose or multiple objects.
+    fence = re.fullmatch(r"\x60{3}(?:json)?[ \t]*\r?\n(.*?)\r?\n\x60{3}", text,
+                         flags=re.IGNORECASE | re.DOTALL)
+    if fence:
+        text = fence.group(1)
+    extracted = json.loads(text, object_pairs_hook=unique_json_fields)
+    return extracted
+
+
+def validate_extraction(extracted, source):
+    if not isinstance(extracted, dict) or extracted.keys() != source.keys():
+        return "Expected exactly build, check, status, and evidence"
+    for key, value in extracted.items():
+        if not isinstance(value, str) or not value.strip():
+            return f"{key} must be a nonempty string"
+    if extracted["status"] not in ("PASS", "FAIL"):
+        return "status must be PASS or FAIL"
+    mismatched = [key for key, value in source.items() if extracted[key] != value]
+    if mismatched:
+        return "Mismatch with source: " + ", ".join(mismatched)
+    return None
 
 
 def triage(case):
@@ -263,31 +308,56 @@ def triage(case):
     )
     extraction = chat(
         [{"role": "user", "content":
-          "Extract the four fields from this synthetic CI log. Return one JSON object with "
-          f"exact keys build, check, status, evidence. Copy log into evidence.\n\n{log}"}],
-        stream=False, max_tokens=128,
+          "Extract the four fields from this synthetic CI log. Return one JSON object "
+          "with the exact keys build, check, status, and evidence. Copy each value "
+          "verbatim. Set evidence to the plain string after log=. Do not add a date, "
+          f"object, or Markdown to evidence.\n\n{log}"}],
+        stream=False, max_tokens=128, response_schema=BRI_EXTRACTION_SCHEMA,
     )
-    extracted = parse_extraction(extraction["answer"])
+    extracted = None
+    summary = None
+    validation_error = None
+    outcome = "extraction_error"
     if extraction["error"] is None:
-        summary = chat(
-            [{"role": "user", "content":
-              "Write one CI triage sentence using this record. Include the build ID, "
-              "check name, literal PASS or FAIL, and exact evidence phrase. "
-              f"Report the check result only.\n\nRecord: {json.dumps(extracted)}"}],
-            stream=False, max_tokens=96,
-        )
-    else:
-        summary = {"answer": None, "error": extraction["error"]}
-    answer = summary["answer"]
+        try:
+            extracted = parse_extraction(extraction["answer"])
+        except ValueError as error:
+            validation_error = str(error)
+            outcome = "extraction_parse_failed"
+        else:
+            # For these synthetic logs, case is the source record used to render log.
+            validation_error = validate_extraction(extracted, case)
+            outcome = "extraction_validation_failed"
+
+        if validation_error is None:
+            summary = chat(
+                [{"role": "user", "content":
+                  "Use only the values in this CI record to write one sentence with this "
+                  "exact format: Build {build} check {check} reported {status}: {evidence}. "
+                  f"Replace the placeholders with the record values.\n\nRecord: {json.dumps(extracted)}"}],
+                stream=False, max_tokens=96,
+            )
+            if summary["error"] is not None:
+                outcome = "draft_error"
+            else:
+                expected = "Build {build} check {check} reported {status}: {evidence}.".format(**extracted)
+                outcome = "accepted" if summary["answer"].strip() == expected else "draft_validation_failed"
+                if outcome != "accepted":
+                    validation_error = "Draft did not exactly match the verified evidence sentence"
+
+    answer = summary["answer"] if summary is not None else None
     opposite = "FAIL" if case["status"] == "PASS" else "PASS"
     has_opposite = answer and re.search(rf"\b{opposite}\b", answer, re.IGNORECASE)
     return {
         "case": case, "extraction": extraction["answer"], "parsed_extraction": extracted,
-        "draft": answer,
+        "draft": answer, "published_draft": answer.strip() if outcome == "accepted" else None,
         "extraction_exact": extracted == case,
         "draft_matches_fields": contains_fields(answer, case) and not bool(has_opposite),
+        "draft_attempted": summary is not None, "outcome": outcome,
+        "validation_error": validation_error,
         "latency_ms": (time.perf_counter() - started) * 1000,
-        "ttft_ms": None, "error": extraction["error"] or summary["error"],
+        "ttft_ms": None,
+        "error": extraction["error"] or (summary["error"] if summary is not None else None),
     }
 
 
@@ -297,11 +367,16 @@ def bri():
     for concurrency in (1, 4):
         print(f"BRI triage at concurrency {concurrency}", flush=True)
         run = pooled(CASES * 4, concurrency, triage)
-        run["summary"]["workflows_per_second"] = run["summary"].pop("requests_per_second")
-        for check in ("extraction_exact", "draft_matches_fields"):
-            run["summary"][check] = sum(row[check] for row in run["requests"])
+        summary = run["summary"]
+        summary["workflows_per_second"] = summary.pop("requests_per_second")
+        for check in ("extraction_exact", "draft_matches_fields", "draft_attempted"):
+            summary[check] = sum(row[check] for row in run["requests"])
+        summary["outcomes"] = dict(Counter(row["outcome"] for row in run["requests"]))
+        summary["accepted"] = summary["outcomes"].get("accepted", 0)
+        summary["accepted_workflows_per_second"] = summary["accepted"] / summary["wall_seconds"]
         runs.append({"concurrency": concurrency, **run})
-    return {"fixtures": CASES, "runs": runs}
+        print(json.dumps({"concurrency": concurrency, **summary}), flush=True)
+    return {"protocol": "bri-validated-v2", "fixtures": CASES, "runs": runs}
 
 
 @contextmanager
@@ -373,17 +448,22 @@ def main():
         pass
 
     started = datetime.now(timezone.utc).isoformat()
+    output = args.output
+    if args.experiment == "bri":
+        output = Path(mkdtemp(prefix=f"bri-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-",
+                              dir=args.output))
     functions = {"streaming": streaming, "capacity": capacity, "bri": bri}
     if args.experiment == "prefix":
         result = prefix_comparison(args.output)
     else:
-        with server(args.output, cache=False, label=args.experiment):
+        with server(output, cache=False, label=args.experiment):
             result = functions[args.experiment]()
-    save(args.output, args.experiment, {
+    save(output, args.experiment, {
         "experiment": args.experiment, "started_utc": started, "model": MODEL,
         "vllm": version("vllm"), "gpu": gpu, "dtype": "half",
         "max_model_len": 2048, "enforce_eager": True,
         "prefix_cache_enabled": None if args.experiment == "prefix" else False,
+        "runner_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
         **result,
     })
 

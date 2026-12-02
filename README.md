@@ -30,7 +30,7 @@ Darsh Shah’s [How to Scale LLM Inference for AI Agents Using vLLM](https://www
 | 🟩 Implemented extension | Repeatable streaming benchmark | Measure throughput, time to first text, and total latency across three trials per setting. | ✅ 288/288 requests succeeded. [Recorded results](docs/STREAMING_RESULTS.md) |
 | 🟩 Implemented extension | Prefix caching on vs. off | Replay long shared prompts with both cache settings and collect prefix cache counters. | ✅ 48/48 requests succeeded. [Recorded results](docs/PREFIX_CACHE_RESULTS.md) |
 | 🟩 Implemented extension | Capacity and queue monitoring | Send controlled request arrivals and sample running and waiting requests. | ✅ 192/192 requests succeeded. [Recorded results](docs/CAPACITY_RESULTS.md) |
-| 🟩 Implemented extension | BRI workflow benchmark | Extract CI evidence, draft summaries, and check the outputs against synthetic fixtures. | ✅ Benchmark verified. ❌ 0/32 on each content check. [Recorded results](docs/BRI_WORKFLOW_RESULTS.md) |
+| 🟩 Implemented extension | BRI workflow benchmark | Extract CI evidence, draft summaries, and check the outputs against synthetic fixtures. | ✅ Benchmark verified. ❌ 0/32 on each content check. [Recorded results](docs/BRI_WORKFLOW_RESULTS.md) · [Validated rerun](docs/BRI_WORKFLOW_RERUN.md) |
 
 <a id="roadmap"></a>
 
@@ -108,7 +108,7 @@ All **192 requests** succeeded. The 1,500 ms p95 target was met at **2 arrivals/
 
 ![BRI workflow throughput and content checks](assets/bri-workflow-results.svg)
 
-Four concurrent workflows delivered **3.70×** the single-workflow throughput. All **32 workflows returned responses**, and **0/32** passed each content check. The extraction parser rejected fenced JSON, and drafting proceeded with an empty record. [See the failure analysis and workflow evidence](docs/BRI_WORKFLOW_RESULTS.md).
+Four concurrent workflows delivered **3.70×** the single-workflow throughput. All **32 workflows returned responses**, and **0/32** passed each content check. The extraction parser rejected fenced JSON, and drafting proceeded with an empty record. [See the failure analysis and workflow evidence](docs/BRI_WORKFLOW_RESULTS.md). The corrected workflow passes regression tests and awaits a new GPU measurement. [Rerun protocol](docs/BRI_WORKFLOW_RERUN.md).
 
 <a id="evidence"></a>
 
