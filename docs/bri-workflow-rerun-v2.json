@@ -1,0 +1,885 @@
+{
+  "experiment": "bri",
+  "started_utc": "2026-12-02T00:27:21.169192+00:00",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "vllm": "0.12.0",
+  "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+  "dtype": "half",
+  "max_model_len": 2048,
+  "enforce_eager": true,
+  "prefix_cache_enabled": false,
+  "runner_sha256": "9bfd9990b86deac01e33817e7cab6decb33254202756150f23595f1b1c4b6be6",
+  "protocol": "bri-validated-v2",
+  "fixtures": [
+    {
+      "build": "MAPLE-207",
+      "check": "signing",
+      "status": "FAIL",
+      "evidence": "certificate expired"
+    },
+    {
+      "build": "BIRCH-309",
+      "check": "packaging",
+      "status": "FAIL",
+      "evidence": "disk full"
+    },
+    {
+      "build": "CEDAR-112",
+      "check": "smoke",
+      "status": "PASS",
+      "evidence": "all smoke tests passed"
+    },
+    {
+      "build": "ATLAS-418",
+      "check": "authentication",
+      "status": "FAIL",
+      "evidence": "token expired"
+    }
+  ],
+  "runs": [
+    {
+      "concurrency": 1,
+      "summary": {
+        "ok": 16,
+        "failed": 0,
+        "wall_seconds": 22.585150430999988,
+        "median_latency_ms": 1435.645768000029,
+        "p95_latency_ms": 2398.16444600001,
+        "workflows_per_second": 0.7084300832479148,
+        "extraction_exact": 12,
+        "draft_matches_fields": 0,
+        "draft_attempted": 12,
+        "outcomes": {
+          "draft_validation_failed": 12,
+          "extraction_validation_failed": 4
+        },
+        "accepted": 0,
+        "accepted_workflows_per_second": 0.0
+      },
+      "requests": [
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 2398.16444600001,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1421.02705100001,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 812.7285299999585,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1480.732063000005,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1385.8373379999875,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1748.723721000033,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 1005.434151999907,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1760.4703669999253,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1360.8610039999576,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1450.264485000048,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 789.7248760000366,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1468.1966930000954,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1398.6195999999609,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1520.750936000013,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 836.2066639999739,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1745.414477000054,
+          "ttft_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "concurrency": 4,
+      "summary": {
+        "ok": 16,
+        "failed": 0,
+        "wall_seconds": 7.8886097250000375,
+        "median_latency_ms": 1516.0979075000114,
+        "p95_latency_ms": 3355.1579480000555,
+        "workflows_per_second": 2.028240787384107,
+        "extraction_exact": 12,
+        "draft_matches_fields": 0,
+        "draft_attempted": 12,
+        "outcomes": {
+          "draft_validation_failed": 12,
+          "extraction_validation_failed": 4
+        },
+        "accepted": 0,
+        "accepted_workflows_per_second": 0.0
+      },
+      "requests": [
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 3232.8808579999304,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 3355.1579480000555,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 1677.9935680000335,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 3350.9087389999195,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 2456.9845430000896,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1558.172615999979,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 881.9186710001077,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1570.8912779999764,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1425.347237999972,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1517.1770389999892,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 848.3234860000266,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1500.574406999931,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "extraction": "{\n  \"build\": \"MAPLE-207\",\n  \"check\": \"signing\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"certificate expired\"\n}",
+          "parsed_extraction": {
+            "build": "MAPLE-207",
+            "check": "signing",
+            "status": "FAIL",
+            "evidence": "certificate expired"
+          },
+          "draft": "The signing process for MAPLE-207 was marked as failed due to an expired certificate.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1434.5248039999206,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "extraction": "{\n  \"build\": \"BIRCH-309\",\n  \"check\": \"packaging\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"disk full\"\n}",
+          "parsed_extraction": {
+            "build": "BIRCH-309",
+            "check": "packaging",
+            "status": "FAIL",
+            "evidence": "disk full"
+          },
+          "draft": "The build BIRCH-309 encountered a failure during packaging and the disk was found to be full.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1515.0187760000335,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": "all smoke tests passed"
+          },
+          "extraction": "{\n  \"build\": \"CEDAR-112\",\n  \"check\": \"smoke\",\n  \"status\": \"PASS\",\n  \"evidence\": \"\"\n}",
+          "parsed_extraction": {
+            "build": "CEDAR-112",
+            "check": "smoke",
+            "status": "PASS",
+            "evidence": ""
+          },
+          "draft": null,
+          "published_draft": null,
+          "extraction_exact": false,
+          "draft_matches_fields": false,
+          "draft_attempted": false,
+          "outcome": "extraction_validation_failed",
+          "validation_error": "evidence must be a nonempty string",
+          "latency_ms": 858.8506470000539,
+          "ttft_ms": null,
+          "error": null
+        },
+        {
+          "case": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "extraction": "{\n  \"build\": \"ATLAS-418\",\n  \"check\": \"authentication\",\n  \"status\": \"FAIL\",\n  \"evidence\": \"token expired\"\n}",
+          "parsed_extraction": {
+            "build": "ATLAS-418",
+            "check": "authentication",
+            "status": "FAIL",
+            "evidence": "token expired"
+          },
+          "draft": "The authentication check for the ATLAS-418 build has been reported as FAIL and evidence includes a token that expired.",
+          "published_draft": null,
+          "extraction_exact": true,
+          "draft_matches_fields": false,
+          "draft_attempted": true,
+          "outcome": "draft_validation_failed",
+          "validation_error": "Draft did not exactly match the verified evidence sentence",
+          "latency_ms": 1458.4800919999452,
+          "ttft_ms": null,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

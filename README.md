@@ -108,7 +108,7 @@ All **192 requests** succeeded. The 1,500 ms p95 target was met at **2 arrivals/
 
 ![BRI workflow throughput and content checks](assets/bri-workflow-results.svg)
 
-Four concurrent workflows delivered **3.70×** the single-workflow throughput. All **32 workflows returned responses**, and **0/32** passed each content check. The extraction parser rejected fenced JSON, and drafting proceeded with an empty record. [See the failure analysis and workflow evidence](docs/BRI_WORKFLOW_RESULTS.md). The corrected workflow passes regression tests and awaits a new GPU measurement. [Rerun protocol](docs/BRI_WORKFLOW_RERUN.md).
+Four concurrent workflows delivered **3.70×** the single-workflow throughput. All **32 workflows returned responses**, and **0/32** passed each content check. The extraction parser rejected fenced JSON, and drafting proceeded with an empty record. [See the failure analysis and workflow evidence](docs/BRI_WORKFLOW_RESULTS.md). The verified second run reached 24/32 exact extractions and 0/32 accepted drafts. The source-backed template passes offline replay and awaits a live GPU measurement. [Rerun protocol](docs/BRI_WORKFLOW_RERUN.md).
 
 <a id="evidence"></a>
 

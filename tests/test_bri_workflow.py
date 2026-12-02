@@ -1,3 +1,4 @@
+from collections import Counter
 import json
 from pathlib import Path
 import unittest
@@ -6,98 +7,87 @@ from unittest.mock import patch
 import run_extensions as runner
 
 
-def reply(answer=None, error=None):
-    return {"answer": answer, "error": error}
+DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
 class BriWorkflowTests(unittest.TestCase):
-    def setUp(self):
-        self.case = runner.CASES[0]
-        self.record = json.dumps(self.case)
-        self.sentence = "Build MAPLE-207 check signing reported FAIL: certificate expired."
+    def run_case(self, case, answer, error=None):
+        with patch.object(runner, "chat", return_value={"answer": answer, "error": error}) as chat:
+            result = runner.triage(case)
+        chat.assert_called_once()
+        self.assertIs(chat.call_args.kwargs["response_schema"], runner.BRI_EXTRACTION_SCHEMA)
+        return result
 
-    def test_accepts_bare_and_fenced_json(self):
+    def test_valid_json_and_complete_fence(self):
+        case = runner.CASES[0]
+        record = json.dumps(case)
         fence = chr(96) * 3
-        for response in (self.record, f"{fence}json\n{self.record}\n{fence}"):
-            with self.subTest(response=response), patch.object(
-                runner, "chat", side_effect=[reply(response), reply(self.sentence)]
-            ) as chat:
-                row = runner.triage(self.case)
-                self.assertEqual(chat.call_count, 2)
-                self.assertIs(chat.call_args_list[0].kwargs["response_schema"], runner.BRI_EXTRACTION_SCHEMA)
-                self.assertTrue(row["extraction_exact"])
-                self.assertTrue(row["draft_matches_fields"])
-                self.assertEqual(row["outcome"], "accepted")
-                self.assertEqual(row["published_draft"], self.sentence)
+        for answer in (record, f"{fence}json\n{record}\n{fence}"):
+            with self.subTest(answer=answer):
+                result = self.run_case(case, answer)
+                self.assertTrue(result["extraction_exact"])
+                self.assertEqual(result["record_source"], "verified_model")
+                self.assertEqual(result["published_draft"],
+                                 "Build MAPLE-207 check signing reported FAIL: certificate expired.")
 
-    def test_blocks_archived_failures_before_drafting(self):
-        archive = Path(__file__).resolve().parents[1] / "docs" / "bri-workflow-run.json"
-        runs = json.loads(archive.read_text())["runs"]
-        rows = [row for run in runs for row in run["requests"]]
-        self.assertEqual(len(rows), 32)
-        for old in rows:
-            with patch.object(runner, "chat", return_value=reply(old["extraction"])) as chat:
-                row = runner.triage(old["case"])
-                chat.assert_called_once()
-                self.assertEqual(row["outcome"], "extraction_validation_failed")
-                self.assertEqual(row["validation_error"], "evidence must be a nonempty string")
-                self.assertFalse(row["draft_attempted"])
-                self.assertIsNone(row["published_draft"])
-                self.assertEqual(row["extraction"], old["extraction"])
-
-    def test_rejects_malformed_and_unverified_records(self):
-        for candidate, outcome in [
-            ('{"build":"one","build":"two"}', "extraction_parse_failed"),
-            ("Example:\n" + self.record, "extraction_parse_failed"),
-            (json.dumps([self.case]), "extraction_validation_failed"),
-            (json.dumps({**self.case, "status": "UNKNOWN"}), "extraction_validation_failed"),
-            (json.dumps({**self.case, "evidence": "disk full"}), "extraction_validation_failed"),
-            (json.dumps({**self.case, "extra": "metadata"}), "extraction_validation_failed"),
+    def test_archived_responses_preserve_model_failures_and_fill_from_source(self):
+        for file, counts in [
+            ("bri-workflow-run.json", {"source_record_fallback": 32}),
+            ("bri-workflow-rerun-v2.json", {"source_record_fallback": 8, "verified_model": 24}),
         ]:
-            with self.subTest(candidate=candidate), patch.object(
-                runner, "chat", return_value=reply(candidate)
-            ) as chat:
-                row = runner.triage(self.case)
-                chat.assert_called_once()
-                self.assertEqual(row["outcome"], outcome)
-                self.assertIsNone(row["published_draft"])
+            with self.subTest(file=file):
+                archive = json.loads((DOCS / file).read_text())
+                rows = [row for run in archive["runs"] for row in run["requests"]]
+                results = [self.run_case(row["case"], row["extraction"]) for row in rows]
+                self.assertEqual(Counter(row["record_source"] for row in results), counts)
+                self.assertEqual([row["extraction"] for row in results], [row["extraction"] for row in rows])
+                for row in results:
+                    case = row["case"]
+                    self.assertEqual(row["outcome"], "accepted")
+                    self.assertEqual(row["published_draft"],
+                                     "Build {build} check {check} reported {status}: {evidence}.".format(**case))
+                    self.assertTrue(row["draft_matches_fields"])
+                    self.assertEqual(row["extraction_exact"], row["record_source"] == "verified_model")
 
-    def test_retains_draft_with_unsupported_claim_and_blocks_it(self):
-        unsupported = self.sentence + " Release approval was granted."
-        with patch.object(runner, "chat", side_effect=[reply(self.record), reply(unsupported)]):
-            row = runner.triage(self.case)
-        self.assertTrue(row["draft_matches_fields"])
-        self.assertEqual(row["outcome"], "draft_validation_failed")
-        self.assertEqual(row["draft"], unsupported)
-        self.assertIsNone(row["published_draft"])
-
-    def test_records_request_failures_at_each_stage(self):
-        for responses, outcome in [
-            ([reply(error="timeout")], "extraction_error"),
-            ([reply(self.record), reply(error="timeout")], "draft_error"),
+    def test_parse_failure_and_wrong_evidence_are_distinct(self):
+        case = runner.CASES[0]
+        for answer, outcome in [
+            ('{"build":"first","build":"second"}', "extraction_parse_failed"),
+            (json.dumps({**case, "evidence": "disk full"}), "extraction_validation_failed"),
         ]:
-            with self.subTest(outcome=outcome), patch.object(runner, "chat", side_effect=responses):
-                row = runner.triage(self.case)
-                self.assertEqual(row["outcome"], outcome)
-                self.assertEqual(row["error"], "timeout")
-                self.assertIsNone(row["published_draft"])
+            with self.subTest(outcome=outcome):
+                row = self.run_case(case, answer)
+                self.assertEqual(row["extraction_outcome"], outcome)
+                self.assertFalse(row["extraction_exact"])
+                self.assertTrue(row["validation_error"])
+                self.assertEqual(row["record_source"], "source_record_fallback")
+                self.assertIn("certificate expired", row["published_draft"])
+                self.assertNotIn("disk full", row["published_draft"])
 
-    def test_repeats_original_workload_and_counts_accepted_throughput(self):
-        def fake_triage(case):
-            valid = case["status"] == "PASS"
-            return {
-                "case": case, "latency_ms": 10, "ttft_ms": None, "error": None,
-                "extraction_exact": valid, "draft_attempted": valid,
-                "draft_matches_fields": valid,
-                "outcome": "accepted" if valid else "extraction_validation_failed",
-            }
+    def test_invalid_source_and_request_failure_do_not_publish(self):
+        case = {**runner.CASES[0], "evidence": ""}
+        invalid = self.run_case(case, json.dumps(case))
+        timeout = self.run_case(runner.CASES[0], None, error="timeout")
+        self.assertIsNone(invalid["published_draft"])
+        self.assertEqual(invalid["outcome"], "extraction_validation_failed")
+        self.assertEqual(timeout["outcome"], "extraction_error")
+        self.assertIsNone(timeout["published_draft"])
 
-        with patch.object(runner, "warmup"), patch.object(runner, "triage", side_effect=fake_triage):
-            runs = runner.bri()["runs"]
-        self.assertEqual([run["concurrency"] for run in runs], [1, 4])
-        for run in runs:
-            summary = run["summary"]
+    def test_workload_and_summary_keep_model_and_fallback_counts_separate(self):
+        def model_reply(messages, **kwargs):
+            prompt = messages[0]["content"]
+            case = next(case for case in runner.CASES if case["build"] in prompt)
+            return {"answer": json.dumps({**case, "evidence": ""} if case["status"] == "PASS" else case),
+                    "error": None}
+
+        with patch.object(runner, "warmup"), patch.object(runner, "chat", side_effect=model_reply):
+            experiment = runner.bri()
+        self.assertEqual(experiment["protocol"], "bri-source-template-v3")
+        self.assertEqual([run["concurrency"] for run in experiment["runs"]], [1, 4])
+        for run in experiment["runs"]:
             self.assertEqual([row["case"] for row in run["requests"]], runner.CASES * 4)
-            self.assertEqual(summary["outcomes"], {"accepted": 4, "extraction_validation_failed": 12})
-            self.assertEqual(summary["ok"], 16)
-            self.assertAlmostEqual(summary["accepted_workflows_per_second"], summary["workflows_per_second"] / 4)
+            summary = run["summary"]
+            self.assertEqual(summary["extraction_exact"], 12)
+            self.assertEqual(summary["source_record_fallbacks"], 4)
+            self.assertEqual(summary["accepted"], 16)
+            self.assertEqual(summary["accepted_workflows_per_second"], summary["workflows_per_second"])

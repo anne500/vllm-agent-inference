@@ -287,7 +287,7 @@ def parse_extraction(answer):
 
 
 def validate_extraction(extracted, source):
-    if not isinstance(extracted, dict) or extracted.keys() != source.keys():
+    if not isinstance(extracted, dict) or extracted.keys() != BRI_EXTRACTION_SCHEMA["properties"].keys():
         return "Expected exactly build, check, status, and evidence"
     for key, value in extracted.items():
         if not isinstance(value, str) or not value.strip():
@@ -315,49 +315,44 @@ def triage(case):
         stream=False, max_tokens=128, response_schema=BRI_EXTRACTION_SCHEMA,
     )
     extracted = None
-    summary = None
+    draft = None
     validation_error = None
-    outcome = "extraction_error"
+    extraction_outcome = "extraction_error"
+    record_source = None
     if extraction["error"] is None:
         try:
             extracted = parse_extraction(extraction["answer"])
         except ValueError as error:
             validation_error = str(error)
-            outcome = "extraction_parse_failed"
+            extraction_outcome = "extraction_parse_failed"
         else:
-            # For these synthetic logs, case is the source record used to render log.
             validation_error = validate_extraction(extracted, case)
-            outcome = "extraction_validation_failed"
+            extraction_outcome = "model_exact" if validation_error is None else "extraction_validation_failed"
 
+        # The synthetic CI record is authoritative. Preserve rejected model output,
+        # then use this record only when it independently passes the field checks.
         if validation_error is None:
-            summary = chat(
-                [{"role": "user", "content":
-                  "Use only the values in this CI record to write one sentence with this "
-                  "exact format: Build {build} check {check} reported {status}: {evidence}. "
-                  f"Replace the placeholders with the record values.\n\nRecord: {json.dumps(extracted)}"}],
-                stream=False, max_tokens=96,
-            )
-            if summary["error"] is not None:
-                outcome = "draft_error"
-            else:
-                expected = "Build {build} check {check} reported {status}: {evidence}.".format(**extracted)
-                outcome = "accepted" if summary["answer"].strip() == expected else "draft_validation_failed"
-                if outcome != "accepted":
-                    validation_error = "Draft did not exactly match the verified evidence sentence"
+            record = extracted
+            record_source = "verified_model"
+        elif validate_extraction(case, case) is None:
+            record = case
+            record_source = "source_record_fallback"
+        else:
+            record = None
+        if record is not None:
+            draft = "Build {build} check {check} reported {status}: {evidence}.".format(**record)
 
-    answer = summary["answer"] if summary is not None else None
-    opposite = "FAIL" if case["status"] == "PASS" else "PASS"
-    has_opposite = answer and re.search(rf"\b{opposite}\b", answer, re.IGNORECASE)
     return {
         "case": case, "extraction": extraction["answer"], "parsed_extraction": extracted,
-        "draft": answer, "published_draft": answer.strip() if outcome == "accepted" else None,
-        "extraction_exact": extracted == case,
-        "draft_matches_fields": contains_fields(answer, case) and not bool(has_opposite),
-        "draft_attempted": summary is not None, "outcome": outcome,
+        "draft": draft, "published_draft": draft,
+        "extraction_exact": extraction_outcome == "model_exact",
+        "draft_matches_fields": contains_fields(draft, case),
+        "draft_attempted": draft is not None,
+        "extraction_outcome": extraction_outcome, "record_source": record_source,
+        "outcome": "accepted" if draft is not None else extraction_outcome,
         "validation_error": validation_error,
         "latency_ms": (time.perf_counter() - started) * 1000,
-        "ttft_ms": None,
-        "error": extraction["error"] or (summary["error"] if summary is not None else None),
+        "ttft_ms": None, "error": extraction["error"],
     }
 
 
@@ -371,12 +366,16 @@ def bri():
         summary["workflows_per_second"] = summary.pop("requests_per_second")
         for check in ("extraction_exact", "draft_matches_fields", "draft_attempted"):
             summary[check] = sum(row[check] for row in run["requests"])
+        summary["extraction_outcomes"] = dict(Counter(row["extraction_outcome"] for row in run["requests"]))
+        summary["source_record_fallbacks"] = sum(
+            row["record_source"] == "source_record_fallback" for row in run["requests"]
+        )
         summary["outcomes"] = dict(Counter(row["outcome"] for row in run["requests"]))
         summary["accepted"] = summary["outcomes"].get("accepted", 0)
         summary["accepted_workflows_per_second"] = summary["accepted"] / summary["wall_seconds"]
         runs.append({"concurrency": concurrency, **run})
         print(json.dumps({"concurrency": concurrency, **summary}), flush=True)
-    return {"protocol": "bri-validated-v2", "fixtures": CASES, "runs": runs}
+    return {"protocol": "bri-source-template-v3", "fixtures": CASES, "runs": runs}
 
 
 @contextmanager

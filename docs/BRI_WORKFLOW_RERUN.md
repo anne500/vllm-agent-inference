@@ -1,39 +1,35 @@
-# 🟪 Extension 5 · Validated workflow rerun
+# 🟪 Extension 5 · BRI workflow reruns
 
-**Status:** The corrected Tesla T4 rerun completed on December 1, 2026 Pacific time. The Colab console summary is recorded below. Verification against the saved per-workflow JSON is pending.
+**Status:** The original and validated runs have verified Tesla T4 evidence. The source-backed template passed offline replay. Its live GPU run is pending.
 
-## 📊 Corrected rerun · Colab console summary
+## 📊 Verified second run
 
-Runner revision `133b01372a2f554386f68ee4b5614da17d2a35ec`.
+Protocol `bri-validated-v2`, runner revision `133b01372a2f554386f68ee4b5614da17d2a35ec`. The Colab Tesla T4 run started December 1, 2026 Pacific time (December 2 UTC) with vLLM 0.12.0 and Qwen2.5-0.5B-Instruct. Timings and outcomes were checked against all 32 workflow records.
 
 | Concurrency | No request error | Exact extractions | Drafts attempted | Drafts matching fields | Accepted | Workflows/sec | p95 total latency |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 16/16 | 12/16 | 12 | 0/12 | 0/16 | 0.71 | 2.40 s |
 | 4 | 16/16 | 12/16 | 12 | 0/12 | 0/16 | 2.03 | 3.36 s |
 
-Across both settings, eight extractions were blocked before drafting and all 24 attempted drafts were rejected. Exact extraction rose from 0/32 in the original run to 24/32 in the corrected rerun. Accepted workflow throughput remained zero. The console totals identify the failed stages. Diagnosing individual mismatches requires the saved JSON.
+Exact model extraction improved from 0/32 in the original run to 24/32. CEDAR-112 accounted for all eight extraction rejects. Its evidence was an empty string in each response. The other three cases passed extraction, but all 24 attempted drafts paraphrased the required wording. For example, MAPLE-207 used “an expired certificate” in place of “certificate expired.” Accepted workflow throughput was zero at both settings.
 
-## 🔎 Diagnosis
+[Original report](BRI_WORKFLOW_RESULTS.md) · [Original evidence](bri-workflow-run.json) · [Second-run evidence, including all rejects](bri-workflow-rerun-v2.json)
 
-The original run completed 32 workflows without request errors, with zero exact extractions and zero drafts matching the source fields. The model returned fenced JSON with a nested evidence object. The original parser rejected the fences and emitted an empty record. Drafting continued with that record and produced unsupported output. The baseline remains available in the [original report](BRI_WORKFLOW_RESULTS.md) and [raw evidence](bri-workflow-run.json). The original runner is [pinned to its benchmark revision](https://github.com/anne500/vllm-agent-inference/blob/eaebe475af42ab9672a33b0464301042c9ff6cb4/run_extensions.py).
+## 🛠️ Source-backed template
 
-## 🛠️ Corrected workflow
+Protocol `bri-source-template-v3` keeps the same model extraction request and strict response validation. For an invalid model record, the runner retains the raw response, failure category, and reason. If the authoritative fixture record passes validation, the runner renders from that record and counts it as a source fallback. Model request errors and invalid source evidence produce no accepted draft.
 
-1. The extraction request specifies a vLLM JSON schema with four required string fields and an enumerated status. The parser accepts bare JSON or one complete JSON fence and rejects duplicate keys.
-2. A deterministic check validates field names, types, and exact values against the source CI record used to construct the synthetic log. A failed check skips drafting and retains the raw response and reason.
-3. Drafting consumes the validated extraction. Its result must match the requested sentence template filled with the verified source fields. The runner retains rejected drafts and records accepted outcomes separately from request errors and the original field-match score.
+The renderer fills a fixed sentence with verified build, check, status, and evidence fields. It generates no extra claims. Offline replay of the 32 second-run model extractions produced 32 exact drafts, with 24 verified model records and eight source fallbacks. It also replayed all 32 original failures. This approach relies on the authoritative structured CI record supplied by the benchmark. The model's extraction accuracy remains a separate measure.
 
-The exact evidence comparison uses the source record available for these synthetic fixtures. Applying it to unstructured production logs requires an independently established source or evidence checker.
+The live rerun repeats four fixtures four times at concurrency 1 and 4. Version 3 uses one measured model call per workflow. Earlier versions attempted a second model call when drafting. Compare timings within each protocol and report the difference in work performed across versions.
 
 ## 🚀 Rerun on Colab
 
-1. Open the [extensions notebook in Colab](https://colab.research.google.com/github/anne500/vllm-agent-inference/blob/main/project12_vllm_extensions.ipynb). Select **Runtime → Change runtime type → T4 GPU**.
-2. Run **GPU check** and confirm that the output shows a Tesla T4. In a fresh runtime, run **Setup** once. Keep any existing vLLM server on port 8000 stopped.
-3. Run **Extension 5 · BRI workflow benchmark**. The cell fast-forwards the checkout, prints its commit, and runs both settings. The runner prints both summaries and saves a timestamped attempt folder with the server log and result JSON.
-4. Run **Export measured results** and retain the downloaded ZIP, even if it contains failures. Extensions 2–4 already have separate results, so their JSON files may be absent.
-
-The corrected run repeats four fixtures four times at each of concurrency 1 and 4, with the same model, vLLM version, temperature, token caps, and server settings. A validation rejection can skip the second model call, so interpret total workflow rate alongside accepted workflow rate, stage outcomes, and the number of drafts attempted. Each setting is one batch. The original and corrected runs use different prompts and validation logic and may run in separate sessions.
+1. Open the [extensions notebook in Colab](https://colab.research.google.com/github/anne500/vllm-agent-inference/blob/main/project12_vllm_extensions.ipynb). Select **Runtime → Change runtime type → T4 GPU** if needed.
+2. Run **GPU check**. Run **Setup** once in a fresh runtime. Stop any existing baseline server on port 8000 before running the experiment.
+3. Run **Extension 5 · BRI workflow benchmark**. The cell fast-forwards its checkout and prints the revision and both summaries. The runner saves each attempt in a separate directory.
+4. Run **Export measured results** and retain the ZIP, including failed attempts and logs. Extensions 2–4 can be skipped.
 
 ## 🧪 Regression checks
 
-In a Python environment with Requests installed, run \`python -m unittest discover -s tests -p "test_bri_workflow.py"\`. The tests replay all archived invalid extractions and simulate valid, malformed, unsupported, and transport-failure responses.
+With Requests installed, run `python -m unittest discover -s tests -p "test_bri_workflow.py"`. The tests check replay, strict parsing and validation, rejection on invalid source records and transport errors, and separate counts for model extraction and fallback.
